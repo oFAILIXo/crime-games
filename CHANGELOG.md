@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- The site is published by its own workflow (`.github/workflows/pages.yml`), because the built-in branch build of GitHub Pages hung in the queue.
 - Overboard: the new version is on the main page too: painted look, new icon, three side jobs in port, German (Settings, first row) and a slower Dock Shift. Saves from the old version stay.
 - Overboard Test: slower Dock Shift.
 - Overboard Test: German version (Settings, first row) and 27 more painted pictures.
