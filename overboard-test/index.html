@@ -40240,7 +40240,7 @@ addEventListener("keydown", (e) => {
   } else if (enter2 && U2.sel && U2.tab === "market") openTrade(U2.sel);
 });
 function fitMap() {
-  const sea = $2(".sea"), W4 = sea.clientWidth, h = sea.clientHeight, s = Math.min(W4 - 8, (h - 54) * 1.25), sy = Math.min(h - 54, s), l = (W4 - s) / 2, t = 50 + (h - 54 - sy) / 2;
+  const sea = $2(".sea"), W4 = sea.clientWidth, h = sea.clientHeight, s = Math.min(W4 / 1.16, (h - 54) * 1.25), sy = Math.min(h - 54, s), l = (W4 - s) / 2, t = 50 + (h - 54 - sy) / 2;
   $2("#bay").setAttribute("viewBox", `${-l / s * 100} ${-t / sy * 100} ${W4 / s * 100} ${h / sy * 100}`);
   document.querySelectorAll(".pin").forEach((p, i) => {
     const q = PORTS[PORT_IDS[i]];
