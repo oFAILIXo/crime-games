@@ -1,7 +1,9 @@
 # Changelog
 
+- Overboard and Overboard Test: news from older saved runs shows in German again, and no white outline around the lighthouse and the cheese store in Hold the Cove.
 ## Unveröffentlicht
 
+- Overboard and Overboard Test: news from older saved runs shows in German again, and no white outline around the lighthouse and the cheese store in Hold the Cove.
 - Overboard and Overboard Test: the big update. 28 more painted pictures, comic stars and action at sea, painted boats and characters in the side jobs, no more water inside your own boat, sea chart fits on phones.
 - Overboard Test: no more water inside your own boat between cargo and engines.
 - Overboard Test: the sea chart shows all painted harbours in full on phones.
