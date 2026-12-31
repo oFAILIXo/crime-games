@@ -39152,7 +39152,7 @@ function start(C5) {
 }
 var inp = { steer: 0, boost: false, throw: false };
 var keys2 = /* @__PURE__ */ new Set();
-var P4 = { id: null, x0: 0 };
+var P4 = { id: null, x0: 0, btn: false, more: /* @__PURE__ */ new Map() };
 var H3 = null;
 var stopT = 0;
 var slowT = 0;
@@ -39235,6 +39235,7 @@ function beginCrossing(cfg) {
   mainL.innerHTML = loc(hud());
   keys2.clear();
   P4.id = null;
+  P4.more.clear();
   inp.steer = 0;
   inp.boost = inp.throw = false;
   stopT = slowT = 0;
@@ -39850,8 +39851,13 @@ ui.addEventListener("pointerdown", (e) => {
 });
 for (const k2 of ["pointerup", "pointercancel"]) addEventListener(k2, (e) => {
   clearTimeout(rep);
+  P4.more.delete(e.pointerId);
   if (e.pointerId === P4.id) {
-    P4.id = null;
+    const [n] = P4.more;
+    P4.id = n ? n[0] : null;
+    P4.x0 = n ? n[1] : 0;
+    P4.btn = false;
+    P4.more.delete(P4.id);
     inp.steer = 0;
   }
 });
@@ -39873,13 +39879,15 @@ ui.addEventListener("pointerdown", (e) => {
     b.classList.add("dn");
     setTimeout(() => b.classList.remove("dn"), 120);
   }
-  if (P4.id === null || !b) {
+  if (P4.id === null || P4.btn && !b) {
     P4.id = e.pointerId;
     P4.x0 = e.clientX;
+    P4.btn = !!b;
     if (!b) inp.steer = 0;
-  }
+  } else if (!b) P4.more.set(e.pointerId, e.clientX);
 });
 addEventListener("pointermove", (e) => {
+  if (P4.more.has(e.pointerId)) P4.more.set(e.pointerId, e.clientX);
   if (scr !== "cross" || e.pointerId !== P4.id) return;
   const R = RNG[meta.set.sens] * clamp3(innerWidth / 700, 1, 1.5), m = R * 1.15;
   let d = e.clientX - P4.x0;
@@ -39902,6 +39910,7 @@ addEventListener("keyup", (e) => {
 addEventListener("blur", () => {
   keys2.clear();
   P4.id = null;
+  P4.more.clear();
   inp.steer = 0;
   host.release();
 });
