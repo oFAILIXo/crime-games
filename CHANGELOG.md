@@ -1,6 +1,5 @@
 # Changelog
 
-- Overboard and Overboard Test: news from older saved runs shows in German again, and no white outline around the lighthouse and the cheese store in Hold the Cove.
 ## Unveröffentlicht
 
 - Overboard and Overboard Test: news from older saved runs shows in German again, and no white outline around the lighthouse and the cheese store in Hold the Cove.
