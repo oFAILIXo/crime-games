@@ -23106,12 +23106,15 @@ void main(){ vec3 d=normalize(vD); float e=abs(d.y);
     const wg = new BufferGeometry();
     wg.setAttribute("position", new Float32BufferAttribute(pos, 3));
     wg.setIndex(idx);
-    this.wu = { tRefl: { value: null }, uTM: { value: new Matrix4() }, tN: { value: n.water }, uTime: this.u.uTime, uInkT: { value: 0 }, uInkV: { value: 1 }, uAmp: { value: 1 }, uDeep: { value: vec("#fff") }, uSheen: { value: vec("#fff") }, uHaze: this.u.uHaze, uDens: { value: 35e-4 }, uFlash: this.u.uFlash, uGlowP: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 0, 1)) }, uGlowC: { value: [0, 1, 2, 3].map(() => new Vector3()) }, uRough: { value: 1 }, uShal: { value: vec("#fff") }, uShA: { value: 0.5 }, uSunDir: this.u.uSunDir, uPath: { value: vec("#fff") }, uShore: { value: -999 }, uHull: { value: new Vector4(0, 0, 0, 1) }, uYaw: { value: new Vector2(1, 0) }, uSpd: { value: 0 } };
+    this.wu = { tRefl: { value: null }, uTM: { value: new Matrix4() }, tN: { value: n.water }, uTime: this.u.uTime, uInkT: { value: 0 }, uInkV: { value: 1 }, uAmp: { value: 1 }, uDeep: { value: vec("#fff") }, uSheen: { value: vec("#fff") }, uHaze: this.u.uHaze, uDens: { value: 35e-4 }, uFlash: this.u.uFlash, uGlowP: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 0, 1)) }, uGlowC: { value: [0, 1, 2, 3].map(() => new Vector3()) }, uRough: { value: 1 }, uShal: { value: vec("#fff") }, uShA: { value: 0.5 }, uSunDir: this.u.uSunDir, uPath: { value: vec("#fff") }, uShore: { value: -999 }, uHull: { value: new Vector4(0, 0, 0, 1) }, uYaw: { value: new Vector2(1, 0) }, uSpd: { value: 0 }, uCut: { value: new Matrix4() }, uCutS: { value: new Vector4() } };
     this.water = new Mesh(wg, new ShaderMaterial({
       uniforms: this.wu,
       vertexShader: `uniform float uTime,uAmp; uniform mat4 uTM; varying vec3 vW; varying vec4 vR; varying float vH; ${WAVE_GLSL} void main(){ vec4 w=modelMatrix*vec4(position,1.); float d=length(position.xz); vH=waveY(w.xz,uTime)*uAmp*(1.-smoothstep(120.,420.,d)); vR=uTM*w; w.y+=vH; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: `precision highp float; varying vec3 vW; varying vec4 vR; varying float vH; uniform sampler2D tRefl,tN; uniform float uInkT,uInkV,uDens,uFlash,uRough,uAmp; uniform vec3 uDeep,uSheen,uHaze; uniform vec4 uGlowP[4],uHull; uniform vec3 uGlowC[4],uShal,uSunDir,uPath; uniform float uShA,uShore; uniform vec2 uYaw; uniform float uSpd;
-void main(){ vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
+      fragmentShader: `precision highp float; varying vec3 vW; varying vec4 vR; varying float vH; uniform sampler2D tRefl,tN; uniform float uInkT,uInkV,uDens,uFlash,uRough,uAmp; uniform vec3 uDeep,uSheen,uHaze; uniform vec4 uGlowP[4],uHull; uniform vec3 uGlowC[4],uShal,uSunDir,uPath; uniform float uShA,uShore; uniform vec2 uYaw; uniform float uSpd; uniform mat4 uCut; uniform vec4 uCutS;
+void main(){
+ // no sea inside the player's cockpit: the loaded stern sits below the surface. uCut: world to boat, uCutS: length, beam, deck start, floor height
+ if(uCutS.x>0.){ vec3 b=(uCut*vec4(vW,1.)).xyz; float t=.5-b.z/uCutS.x; if(b.y>uCutS.w-.05&&t>.012&&t<uCutS.z&&abs(b.x)<uCutS.y*.5*mix(.88,1.,smoothstep(0.,.42,t))-.14) discard; }
+ vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
  // brush strokes lying across the view. Their size follows the distance in steps (two neighbours blended), so they stay a stroke wide on screen, never turn to noise, and still stick to the water
  vec2 w=vec2(vW.x*uYaw.x-vW.z*uYaw.y,vW.x*uYaw.y+vW.z*uYaw.x); float lz=log2(max(dist,uSpd>0.?14.:7.)), lv=floor(lz), fr=smoothstep(.15,.85,lz-lv); vec2 q=w*vec2(exp2(-lv)*1.15,42.*exp2(-2.*lv)), dr=vec2(uInkT*.012,uInkT*.022);
  vec4 S=mix(texture2DLodEXT(tN,q+dr,1.),texture2DLodEXT(tN,q*vec2(.5,.25)+dr,1.),fr); float st=S.a+vH*.03*uInkV;
@@ -23160,6 +23163,7 @@ void main(){ vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
     W4.uPath.value.copy(vec(P5.sunTop)).lerp(vec(P5.sunBot), 0.35).multiplyScalar(I2 * 0.55);
     W4.uShore.value = o.shore ?? -999;
     W4.uSpd.value = 0;
+    W4.uCutS.value.x = 0;
     W4.uYaw.value.set(Math.cos(o.yaw || 0), Math.sin(o.yaw || 0));
     u.uCover.value = o.cover ?? (name2 === "storm" ? 1.2 : 0.55);
     u.uHaze.value.copy(vec(P5.haze)).multiplyScalar(P5.hazeI);
@@ -27353,6 +27357,8 @@ var CrossingView = class {
     if (w2.done === "sunk") this.boat.rotation.z += w2.doneT * 0.5;
     this.boat.visible = !(p.inv > 0 && p.inv < 0.9 && Math.sin(p.inv * 40) > 0.5 && !s.reduced);
     this.boat.updateMatrixWorld();
+    s.env.wu.uCut.value.copy(this.boat.matrixWorld).invert();
+    s.env.wu.uCutS.value.set(this.boat.visible && w2.done !== "sunk" ? spec.L : 0, spec.B, spec.deck, spec.fl);
     const crates2 = w2.crates.length;
     for (let i = 0; i < crates2; i++) {
       const j = put3("bale", 0, -99, 0);

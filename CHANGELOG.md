@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Overboard Test: no more water inside your own boat between cargo and engines.
 - Overboard Test: the sea chart shows all painted harbours in full on phones.
 - Overboard Test: 28 more painted pictures (harbour tabs, boat upgrades, sea chart), painted comic stars and the comic action at sea.
 - Overboard and Overboard Test: a second finger beside the buttons no longer breaks off the steering at sea, and a finger on the screen never has to lift before it steers again.
