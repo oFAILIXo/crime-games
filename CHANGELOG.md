@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Overboard and Overboard Test: the big update. 28 more painted pictures, comic stars and action at sea, painted boats and characters in the side jobs, no more water inside your own boat, sea chart fits on phones.
 - Overboard Test: no more water inside your own boat between cargo and engines.
 - Overboard Test: the sea chart shows all painted harbours in full on phones.
 - Overboard Test: 28 more painted pictures (harbour tabs, boat upgrades, sea chart), painted comic stars and the comic action at sea.
